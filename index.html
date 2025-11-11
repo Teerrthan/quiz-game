@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Quiz Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            text-align: center;
+            margin: 50px;
+        }
+
+        .quiz-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+            margin: auto;
+            box-shadow: 0 0 10px gray;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        .btn {
+            display: block;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px;
+            margin: 10px auto;
+            width: 80%;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #2196F3;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="quiz-container">
+        <h2 id="question">Question Goes Here</h2>
+        <div id="answer-button"></div>
+        <button class="btn" id="next-btn">Next</button>
+    </div>
+    <script>
+        const questions = [
+            {
+                question: "What is 39 + 1?", 
+                answers: [
+                    {text: "24", correct: false},
+                    {text: "43", correct: false},
+                    {text: "51", correct: false},
+                    {text: "40", correct: true}
+                ]
+            }, {
+                question: "What is 7 * 4?", 
+                answers: [
+                    {text: "24", correct: false},
+                    {text: "21", correct: false},
+                    {text: "56", correct: false},
+                    {text: "28", correct: true}
+                ]
+            },  {
+                question: "What is 63 / 9?", 
+                answers: [
+                    {text: "4", correct: false},
+                    {text: "8", correct: false},
+                    {text: "3", correct: false},
+                    {text: "7", correct: true}
+                ]
+            },   {
+                question: "What is 424 - 124?", 
+                answers: [
+                    {text: "124", correct: false},
+                    {text: "100", correct: false},
+                    {text: "205", correct: false},
+                    {text: "200", correct: true}
+                ]
+            }
+        ];
+        const questionElement = document.getElementById("question");
+        const answerButton = document.getElementById("answer-button");
+        const nextButton = document.getElementById("next-btn");
+        var currentQuestionIndex = 0;
+        var score = 0;
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            nextButton.innerHTML = "Next";
+            showQuestions();
+        }
+        
+        function showQuestions() {
+            resetState();
+            var currentQuestion = questions[currentQuestionIndex];
+            let questionNo = currentQuestionIndex + 1;
+            questionElement.innerHTML = questionNo + ". " + currentQuestion.question;
+            currentQuestion.answers.forEach(answer => {
+                const button = document.createElement("button");
+                button.innerHTML = answer.text;
+                button.classList.add("btn");
+                answerButton.appendChild(button);
+
+                if (answer.correct) {
+                    button.dataset.correct = answer.correct;
+                }
+                button.addEventListener("click", selectAnswer);
+            })
+        }
+
+        function resetState() {
+            nextButton.style.display = "none";
+            while (answerButton.firstChild) {
+                answerButton.removeChild(answerButton.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target;
+            const isCorrect = selectedBtn.dataset.correct == "true";
+
+            if (isCorrect) {
+                selectedBtn.style.background = "green";
+                score++;
+            } else {
+                selectedBtn.style.background = "red";
+            }
+            Array.from(answerButton.children).forEach(button => {
+                if (button.dataset.correct == "true") {
+                    button.style.background = "green";
+                }
+                button.disabled = true;
+            })
+            nextButton.style.display = "block";
+        }
+
+        function showScore() {
+            resetState();
+            questionElement.innerHTML =`You have scored ${score} out of ${questions.length}`;
+            nextButton.innerHTML = "Play Again";
+            nextButton.style.display = "block"; 
+        }
+
+        function handleNextButton() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestions();
+            } else {
+                showScore();
+            }
+        }
+
+        nextButton.addEventListener("click", () => {
+            if (currentQuestionIndex < questions.length) {
+                handleNextButton();
+            } else {
+                startQuiz();
+            }
+        });
+        
+        startQuiz();
+        
+    </script>
+</body>
+<html>
